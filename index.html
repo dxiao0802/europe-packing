@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>歐洲極光行李</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 版面：單欄清單，頂部黏著進度列；分類卡片像行李分層 */
+:root{
+  --bg:#eef2f6; --panel:#ffffff; --ink:#14213a; --mute:#5b6880; --line:#d6dde8;
+  --aurora:#0f8f7a; --aurora-soft:#d7f0ea; --violet:#6a4fc7; --violet-soft:#e8e2fb;
+  --warn:#b4570b; --warn-soft:#fbe9d8; --done:#9aa5b8;
+  --f-body:"Noto Sans TC",system-ui,sans-serif; --f-num:"Space Grotesk","Noto Sans TC",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1220; --panel:#131c2e; --ink:#e6ecf6; --mute:#93a0b8; --line:#26324a;
+  --aurora:#4fd1b5; --aurora-soft:#123a35; --violet:#a994ff; --violet-soft:#272046;
+  --warn:#f0a35e; --warn-soft:#3a2614; --done:#5c6a84; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --panel:#131c2e; --ink:#e6ecf6; --mute:#93a0b8; --line:#26324a;
+  --aurora:#4fd1b5; --aurora-soft:#123a35; --violet:#a994ff; --violet-soft:#272046;
+  --warn:#f0a35e; --warn-soft:#3a2614; --done:#5c6a84; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 60px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.6rem;margin:0 0 4px;text-wrap:balance;letter-spacing:.02em}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.92rem}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.prog{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.prog b{font-family:var(--f-num);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.prog span{color:var(--mute);font-size:.9rem}
+.track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.track>div{height:100%;width:0;background:linear-gradient(90deg,var(--aurora),var(--violet));transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.item input:focus-visible,.add button:focus-visible,.add input:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.8rem;color:var(--mute);margin:0 0 16px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.sec h2{font-size:1rem;margin:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.sec h2 small{font-family:var(--f-num);color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.sec .tip{margin:0;padding:10px 14px;font-size:.85rem;background:var(--warn-soft);color:var(--ink);border-bottom:1px solid var(--line)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item input{width:20px;height:20px;margin-top:2px;accent-color:var(--aurora);flex:none}
+.item .txt{min-width:0;flex:1}
+.item .name{font-weight:500}
+.item .note{color:var(--mute);font-size:.84rem}
+.item.checked .name{text-decoration:line-through;color:var(--done)}
+.item.checked .note{color:var(--done)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:.72rem;padding:1px 7px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.t-wear{background:var(--violet-soft);color:var(--violet)}
+.t-bag{background:var(--aurora-soft);color:var(--aurora)}
+.t-carry{background:var(--line);color:var(--ink)}
+.t-buy{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.del{font:inherit;font-size:.8rem;border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 4px}
+.add{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}
+.add input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.add select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.add button,.reset{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:var(--aurora);color:var(--bg);font-weight:700;cursor:pointer}
+.reset{background:none;color:var(--mute);border:1px solid var(--line);font-weight:500;margin-top:8px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.88rem}
+.empty{padding:14px;color:var(--mute);font-size:.88rem}
+@media (prefers-reduced-motion:reduce){.track>div{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>歐洲極光行李</h1>
+  <p class="sub">一個月冬季行程：26 吋託運箱＋20–30L 後背包。勾選會存在這支手機／瀏覽器裡。</p>
+
+  <div class="bar">
+    <div class="prog"><b id="pct">0%</b><span id="cnt">0 / 0 已打包</span></div>
+    <div class="track"><div id="fill"></div></div>
+    <div class="chips" role="group" aria-label="篩選">
+      <button class="chip on" data-f="all" id="f-all">全部</button>
+      <button class="chip" data-f="todo" id="f-todo">還沒打包</button>
+      <button class="chip" data-f="buy" id="f-buy">迪卡儂要買</button>
+      <button class="chip" data-f="carry" id="f-carry">隨身背包</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="tag t-wear">穿上飛機</span> 不佔箱子</span>
+    <span><span class="tag t-bag">託運</span> 26 吋箱</span>
+    <span><span class="tag t-carry">隨身</span> 後背包</span>
+    <span><span class="tag t-buy">迪卡儂</span> 還要買</span>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="sec">
+    <h2>自己加的東西</h2>
+    <div id="custom"></div>
+    <form class="add" id="addForm">
+      <input id="addName" placeholder="例如：拖鞋、轉接頭備用" aria-label="新增物品">
+      <select id="addWhere" aria-label="放哪裡">
+        <option value="bag">託運</option><option value="carry">隨身</option><option value="wear">穿上飛機</option>
+      </select>
+      <button type="submit">加入</button>
+    </form>
+  </div>
+
+  <button class="reset" id="resetBtn">清除所有勾選</button>
+  <div class="confirm" id="resetConfirm" hidden>確定要清掉全部勾選嗎？（自己加的東西會保留）
+    <button class="chip" id="resetYes">確定清除</button><button class="chip" id="resetNo">取消</button>
+  </div>
+</div>
+
+<script>
+const DATA=[
+ {sec:"🛂 證件與錢",tip:"護照效期要比回國日多 6 個月以上。出發前查一下歐盟 ETIAS 入境許可上路了沒，上路的話要先線上申請。",items:[
+  ["passport","護照","效期 6 個月以上，另存一份照片在手機雲端",["carry"]],
+  ["etias","ETIAS／入境文件","出發前確認是否需要；機票、住宿訂單截圖離線存",["carry"]],
+  ["insure","旅遊平安險＋不便險","用信用卡刷全額機票才有附贈的保險",["carry"]],
+  ["cards","信用卡 2 張以上","CUBE＋世界卡分開放，一張不見還有一張",["carry"]],
+  ["cash","少量歐元現金","約 €100–200；匈牙利可以刷卡為主",["carry"]],
+  ["photo","證件影本","護照影本放託運箱，跟正本分開",["bag"]],
+ ]},
+ {sec:"🧥 穿上飛機",tip:"最厚、最大件的直接穿上飛機，箱子能省大約 1/4 空間。",items:[
+  ["down","GU 鋪棉連帽外套（主外套）","化纖填充、有撥水，城市夠用；看極光要在裡面加輕羽絨",["wear"]],
+  ["boots","防水保暖靴","沒有就要買（Quechua SH500／SH900）",["wear","buy"]],
+  ["fleece1","薄刷毛 1 件","Quechua MH 系列，要能塞進 GU 外套裡",["wear","buy"]],
+  ["pants1","長褲 1 條","",["wear"]],
+ ]},
+ {sec:"❄️ 保暖衣物（託運）",tip:"洋蔥式穿法：發熱衣 → 薄刷毛 → 輕羽絨 → GU 外套。帶 7 天份，中途找自助洗衣店洗 3–4 次。",items:[
+  ["base","發熱衣上下 2 套","男款加厚保暖透氣滑雪底層內搭衣／內搭褲 BL 500 黑色，各 $349 × 2",["bag","buy"]],
+  ["lightdown","輕量羽絨外套／背心","中層，塞在 GU 外套裡面，壓起來很小；極光團有借保暖連身衣的話可以不買",["bag","buy"]],
+  ["sherpa","深藍內刷毛外套","羅馬、布達佩斯 5–12°C 直接當外套穿；不擋風、很佔位",["bag"]],
+  ["snowpants","防水雪褲","男款保暖舒適滑雪長褲 100 黑色 $1,249（貨號 8911310）；去芬蘭內陸改買 WEDZE 500 $2,499",["bag","buy"]],
+  ["socks","羊毛襪 3 雙","Forclaz 健行羊毛襪；腳冷最先撐不住",["bag","buy"]],
+  ["gloves","手套 2 雙","觸控薄內層＋防水厚外層，疊著戴",["bag","buy"]],
+  ["hat","毛帽＋脖圍","",["bag","buy"]],
+  ["grips","防滑鞋套／冰爪","北歐人行道常結冰",["bag","buy"]],
+  ["tops","上衣 5–7 件","",["bag"]],
+  ["under","內衣褲 7 套","",["bag"]],
+  ["pants2","長褲 1–2 條","",["bag"]],
+  ["sleep","睡衣","",["bag"]],
+ ]},
+ {sec:"🌌 極光與攝影",items:[
+  ["tripod","腳架","手機或相機長曝光都需要",["bag"]],
+  ["headlamp","頭燈（有紅光模式）","紅光不會破壞眼睛的暗適應",["bag","buy"]],
+  ["thermos","保溫瓶","等極光時喝熱的",["bag","buy"]],
+  ["batt","備用電池","低溫很耗電，放內層口袋保溫",["carry"]],
+  ["warmers","暖暖包 10–20 片","迪卡儂有賣：WEDZE 背貼式暖暖包 10 入 $149",["bag","buy"]],
+ ]},
+ {sec:"🔌 電子產品",tip:"行動電源一定要隨身，不能託運。歐洲是 230V、兩圓孔插頭（C／F 型）。",items:[
+  ["phone","手機＋充電線","",["carry"]],
+  ["powerbank","行動電源","只能隨身，不能託運",["carry"]],
+  ["adapter","萬國轉接頭","手機、筆電充電器都支援 100–240V，不用變壓器",["carry"]],
+  ["esim","歐洲 eSIM／SIM 卡","出發前買好、先安裝",["carry"]],
+  ["earphone","耳機","",["carry"]],
+ ]},
+ {sec:"🧴 盥洗與藥品",tip:"隨身液體每瓶 100ml 以下、全部裝進一個透明夾鏈袋。",items:[
+  ["toilet","牙刷牙膏、洗面乳","",["bag"]],
+  ["shampoo","洗髮乳（旅行瓶）","",["bag"]],
+  ["lotion","乳液、護唇膏","北歐很乾，嘴唇會裂",["carry"]],
+  ["meds","個人常用藥","感冒、止痛、腸胃藥；放隨身",["carry"]],
+  ["towel","快乾毛巾","有些 hostel 要另外付錢租",["bag","buy"]],
+ ]},
+ {sec:"🍜 食物",tip:"歐盟禁止旅客從非歐盟國家帶入肉類和乳製品，挪威、冰島也一樣。泡麵要看成分表。",items:[
+  ["noodles","袋裝泡麵 8–10 包","挑全素或成分沒有肉、奶粉的；不要帶牛肉麵、肉燥口味",["bag"]],
+  ["snack","小零食","",["carry"]],
+  ["cooker","小快煮鍋","一定要是 100–240V 雙電壓；台灣 110V 的插歐洲 230V 會燒掉。有些住宿房間禁止用電器煮東西，先看規定",["bag"]],
+  ["utensil","環保餐具＋小碗","配快煮鍋用",["bag"]],
+ ]},
+ {sec:"🎒 其他",items:[
+  ["backpack","黑色後背包（現有的）","廉航免費隨身限 40×30×20cm，量一下；護照錢包放靠背部的內袋，人多時背前面",["carry"]],
+  ["zipclip","拉鍊扣／小鎖頭","羅馬、巴塞隆納扶手多，前面口袋拉鍊扣起來",["carry"]],
+  ["compress","壓縮袋 2–3 個","羽絨、毛衣可以壓到一半",["bag","buy"]],
+  ["lock","TSA 海關鎖","",["bag"]],
+  ["spare","一套換洗衣物","放隨身，防行李延誤",["carry"]],
+  ["laundry","洗衣袋","髒衣服分開裝",["bag"]],
+  ["room","留 2–3 公斤空間","回程買東西用",["bag"]],
+ ]},
+];
+const TAG={wear:["t-wear","穿上飛機"],bag:["t-bag","託運"],carry:["t-carry","隨身"],buy:["t-buy","迪卡儂"]};
+const KEY="eu-pack-v1",CKEY="eu-pack-custom-v1",FKEY="eu-pack-filter";
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=load(KEY,{}),custom=load(CKEY,[]),filter=load(FKEY,"all");
+const $=id=>document.getElementById(id);
+function pass(tags,id){
+  if(filter==="todo")return !done[id];
+  if(filter==="buy")return tags.includes("buy")&&!done[id];
+  if(filter==="carry")return tags.includes("carry");
+  return true;
+}
+function itemEl(id,name,note,tags,isCustom){
+  const l=document.createElement("label");l.className="item"+(done[id]?" checked":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.id="cb-"+id;cb.checked=!!done[id];
+  cb.onchange=()=>{cb.checked?done[id]=1:delete done[id];save(KEY,done);render()};
+  const t=document.createElement("div");t.className="txt";
+  t.innerHTML=`<div class="name"></div>${note?'<div class="note"></div>':""}<div class="tags">${tags.map(g=>`<span class="tag ${TAG[g][0]}">${TAG[g][1]}</span>`).join("")}</div>`;
+  t.querySelector(".name").textContent=name;if(note)t.querySelector(".note").textContent=note;
+  l.append(cb,t);
+  if(isCustom){const d=document.createElement("button");d.className="del";d.type="button";d.textContent="移除";
+    d.onclick=e=>{e.preventDefault();custom=custom.filter(c=>c.id!==id);delete done[id];save(CKEY,custom);save(KEY,done);render()};l.append(d)}
+  return l;
+}
+function render(){
+  const list=$("list");list.innerHTML="";let total=0,got=0;
+  DATA.forEach(s=>{
+    const vis=s.items.filter(([id,,,tags])=>pass(tags,id));
+    s.items.forEach(([id])=>{total++;if(done[id])got++});
+    if(!vis.length)return;
+    const sec=document.createElement("div");sec.className="sec";
+    const n=s.items.filter(([id])=>done[id]).length;
+    sec.innerHTML=`<h2><span></span><small>${n} / ${s.items.length}</small></h2>`;
+    sec.querySelector("h2 span").textContent=s.sec;
+    if(s.tip&&filter==="all"){const p=document.createElement("p");p.className="tip";p.textContent=s.tip;sec.append(p)}
+    vis.forEach(([id,name,note,tags])=>sec.append(itemEl(id,name,note,tags)));
+    list.append(sec);
+  });
+  const cbox=$("custom");cbox.innerHTML="";
+  custom.forEach(c=>{total++;if(done[c.id])got++;if(pass([c.where],c.id))cbox.append(itemEl(c.id,c.name,"",[c.where],true))});
+  if(!cbox.children.length)cbox.innerHTML='<div class="empty">還沒有。清單沒列到的東西，從下面加進來。</div>';
+  const pct=total?Math.round(got/total*100):0;
+  $("pct").textContent=pct+"%";$("cnt").textContent=`${got} / ${total} 已打包`;$("fill").style.width=pct+"%";
+  document.querySelectorAll(".chip[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===filter));
+}
+document.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;save(FKEY,filter);render()});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const name=$("addName").value.trim();if(!name)return;
+  custom.push({id:"c"+Date.now(),name,where:$("addWhere").value});save(CKEY,custom);$("addName").value="";render()});
+$("resetBtn").onclick=()=>{$("resetConfirm").hidden=false};
+$("resetNo").onclick=()=>{$("resetConfirm").hidden=true};
+$("resetYes").onclick=()=>{done={};save(KEY,done);$("resetConfirm").hidden=true;render()};
+render();
+</script>
+</body>
+</html>
