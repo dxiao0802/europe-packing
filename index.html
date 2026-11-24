@@ -59,6 +59,17 @@ h1{font-size:1.6rem;margin:0 0 4px;text-wrap:balance;letter-spacing:.02em}
 .t-bag{background:var(--aurora-soft);color:var(--aurora)}
 .t-carry{background:var(--line);color:var(--ink)}
 .t-buy{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.budget{margin-top:8px;font-size:.88rem;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.budget b{font-family:var(--f-num);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.budget span{color:var(--mute);font-size:.8rem;width:100%}
+.prod{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none}
+.prod img{width:64px;height:64px;object-fit:contain;border-radius:6px;background:#fff;flex:none}
+.pinfo{display:flex;flex-direction:column;min-width:0;gap:1px}
+.pname{font-size:.84rem;line-height:1.35}
+.pprice{font-family:var(--f-num);font-weight:700;font-size:.92rem;color:var(--warn);font-variant-numeric:tabular-nums}
+.plink{font-size:.75rem;color:var(--aurora)}
+.prod:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.item.checked .prod{opacity:.55}
 .del{font:inherit;font-size:.8rem;border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 4px}
 .add{display:flex;gap:8px;padding:12px 14px;flex-wrap:wrap}
 .add input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -79,6 +90,7 @@ h1{font-size:1.6rem;margin:0 0 4px;text-wrap:balance;letter-spacing:.02em}
   <div class="bar">
     <div class="prog"><b id="pct">0%</b><span id="cnt">0 / 0 已打包</span></div>
     <div class="track"><div id="fill"></div></div>
+    <div class="budget" id="budget"></div>
     <div class="chips" role="group" aria-label="篩選">
       <button class="chip on" data-f="all" id="f-all">全部</button>
       <button class="chip" data-f="todo" id="f-todo">還沒打包</button>
@@ -146,7 +158,7 @@ const DATA=[
  ]},
  {sec:"🌌 極光與攝影",items:[
   ["tripod","腳架","手機或相機長曝光都需要",["bag"]],
-  ["headlamp","頭燈（有紅光模式）","紅光不會破壞眼睛的暗適應",["bag","buy"]],
+  ["headlamp","頭燈","晚上走去看極光的路很暗；有紅光模式更好（紅光不會破壞暗適應），買前看一下",["bag","buy"]],
   ["thermos","保溫瓶","等極光時喝熱的",["bag","buy"]],
   ["batt","備用電池","低溫很耗電，放內層口袋保溫",["carry"]],
   ["warmers","暖暖包 10–20 片","迪卡儂有賣：WEDZE 背貼式暖暖包 10 入 $149",["bag","buy"]],
@@ -174,13 +186,36 @@ const DATA=[
  {sec:"🎒 其他",items:[
   ["backpack","黑色後背包（現有的）","廉航免費隨身限 40×30×20cm，量一下；護照錢包放靠背部的內袋，人多時背前面",["carry"]],
   ["zipclip","拉鍊扣／小鎖頭","羅馬、巴塞隆納扶手多，前面口袋拉鍊扣起來",["carry"]],
-  ["compress","壓縮袋 2–3 個","羽絨、毛衣可以壓到一半",["bag","buy"]],
+  ["compress","壓縮袋 2–3 個","羽絨、毛衣可以壓到一半；迪卡儂官網沒找到，大創或網購",["bag"]],
   ["lock","TSA 海關鎖","",["bag"]],
   ["spare","一套換洗衣物","放隨身，防行李延誤",["carry"]],
   ["laundry","洗衣袋","髒衣服分開裝",["bag"]],
   ["room","留 2–3 公斤空間","回程買東西用",["bag"]],
  ]},
 ];
+// 迪卡儂台灣官網商品（價格 2026/11/24 查詢）：[名稱, 單價, 數量, 圖片路徑, 頁面 slug]
+const IMG="https://contents.mediadecathlon.com/",PAGE="https://www.decathlon.tw/p/";
+const PROD={
+ boots:[["男款保暖防水冬季健行靴 NH500－棕色",1749,1,"p3169893/sq/k$5edca6f7674801721147cdff6a8b5747/","男款保暖防水冬季健行靴-nh500-棕色-quechua-8992517"]],
+ fleece1:[["男款全拉鍊式刷毛登山健行外套 MH100－黑色",499,1,"p3069248/sq/k$7339acf2def32f40a13b03635cb0867f/","男款全拉鍊式刷毛登山健行外套-mh100-黑色-quechua-8606098"]],
+ base:[["男款加厚保暖透氣滑雪底層內搭衣 BL 500－黑色",349,2,"p2591332/sq/k$183cbbc01b1ca12bf2cc97dadf820dc5/","男款加厚保暖透氣滑雪底層內搭衣-bl-500-黑色-quechua-8759460"],
+       ["男款加厚保暖透氣滑雪底層內搭褲 BL 500－黑色",349,2,"p2579633/sq/k$9879cfe7a2e69f780c1a279cb864ea5f/","男款加厚保暖透氣滑雪底層內搭褲-bl-500-黑色-wedze-8759473"]],
+ lightdown:[["男款羽絨外套 TREK 100－黑色",1749,1,"p2375271/sq/k$c93ff265e0631716e7f968226138e734/","男款羽絨外套-trek-100-黑色-forclaz-8772190"]],
+ snowpants:[["男款保暖舒適滑雪長褲 100－黑色",1249,1,"p2704585/sq/k$4aacba158cbcaff376a175874c56a321/","男款保暖舒適滑雪長褲-100-黑色-quechua-8911310"]],
+ socks:[["美麗諾羊毛保暖高筒登山襪（2 雙入）",499,2,"p2047651/sq/k$40adda6729e0388c42a4748552ab77f5/","美麗諾羊毛保暖高筒登山襪-2-雙入-黑-白-quechua-8644213"]],
+ gloves:[["超保暖可觸控螢幕跑步手套 500 V2－黑色（內層）",199,1,"p2698503/sq/k$9d4a1fc2c01b0b8f014693181ec0a139/","男女款超保暖可觸控螢幕跑步手套-500-v2-黑色-kiprun-8759607"],
+         ["成人防水保暖滑雪手套 GL500－黑色（外層）",749,1,"p2910779/sq/k$4297b833108144eff2e490b171f6a348/","成人防水保暖滑雪手套-gl500-黑色-wedze-8871728"]],
+ hat:[["成人滑雪毛帽－灰色",249,1,"p2579295/sq/k$2c56e4c98ff6c40789227b4616d387c9/","成人滑雪毛帽-灰色-wedze-8344808"],
+      ["成人滑雪脖圍 FIRSTHEAT－黑色",99,1,"p111371/sq/k$586595ee79e73489032b247eeafb2f03/","成人滑雪脖圍firstheat-黑色-quechua-8318100"]],
+ grips:[["成人雪地防滑鞋套 SH100",349,1,"p2579336/sq/k$12ce616f2a5312a5c4d6bd497c32c838/","成人雪地防滑鞋套-sh100-xs-到-xl-號-quechua-8642684"]],
+ headlamp:[["120 流明充電頭燈 HL100 USB",349,1,"p2572886/sq/k$ecd1bf4d819100bc04f8a9438fee4c41/","120-流明充電頭燈-hl100-usb-forclaz-8505682"]],
+ thermos:[["0.5 L 不鏽鋼健行保溫瓶 900",399,1,"p2579091/sq/k$9ba7b1f8f476b55a0e148644f82cae62/","0-5-l-不鏽鋼健行保溫瓶-快開瓶蓋設計-900-quechua-8612271"]],
+ warmers:[["背貼式暖暖包 10 入",149,1,"p3054308/sq/k$6d5bd6a7cefb4cf7c73438d70e662c6f/","背貼式暖暖包-10-入-wedze-8827990"]],
+ towel:[["微纖維毛巾 M 號（60×80 cm）－深藍色",149,1,"p2656484/sq/k$147091de2cabb629f8793916899214e1/","微纖維毛巾-m-號-60-x-80-cm-深藍色-decathlon-8501073"]],
+};
+const OPTIONAL=new Set(["boots","lightdown"]);
+const money=n=>"$"+n.toLocaleString("en-US");
+const prodSum=id=>(PROD[id]||[]).reduce((s,p)=>s+p[1]*p[2],0);
 const TAG={wear:["t-wear","穿上飛機"],bag:["t-bag","託運"],carry:["t-carry","隨身"],buy:["t-buy","迪卡儂"]};
 const KEY="eu-pack-v1",CKEY="eu-pack-custom-v1",FKEY="eu-pack-filter";
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -200,6 +235,14 @@ function itemEl(id,name,note,tags,isCustom){
   const t=document.createElement("div");t.className="txt";
   t.innerHTML=`<div class="name"></div>${note?'<div class="note"></div>':""}<div class="tags">${tags.map(g=>`<span class="tag ${TAG[g][0]}">${TAG[g][1]}</span>`).join("")}</div>`;
   t.querySelector(".name").textContent=name;if(note)t.querySelector(".note").textContent=note;
+  (PROD[id]||[]).forEach(([pn,price,qty,img,slug])=>{
+    const a=document.createElement("a");a.className="prod";a.href=PAGE+slug+".html";a.target="_blank";a.rel="noopener";
+    a.innerHTML=`<img alt="" loading="lazy" src="${IMG+img+encodeURIComponent(slug)}.jpg?format=auto&f=200x200"><span class="pinfo"><span class="pname"></span><span class="pprice">${money(price)}${qty>1?` × ${qty} = ${money(price*qty)}`:""}</span><span class="plink">迪卡儂官網 ↗</span></span>`;
+    a.querySelector(".pname").textContent=pn;
+    a.querySelector("img").onerror=e=>e.target.remove();
+    a.onclick=e=>e.stopPropagation();
+    t.append(a);
+  });
   l.append(cb,t);
   if(isCustom){const d=document.createElement("button");d.className="del";d.type="button";d.textContent="移除";
     d.onclick=e=>{e.preventDefault();custom=custom.filter(c=>c.id!==id);delete done[id];save(CKEY,custom);save(KEY,done);render()};l.append(d)}
@@ -223,6 +266,8 @@ function render(){
   custom.forEach(c=>{total++;if(done[c.id])got++;if(pass([c.where],c.id))cbox.append(itemEl(c.id,c.name,"",[c.where],true))});
   if(!cbox.children.length)cbox.innerHTML='<div class="empty">還沒有。清單沒列到的東西，從下面加進來。</div>';
   const pct=total?Math.round(got/total*100):0;
+  let need=0,left=0,opt=0;Object.keys(PROD).forEach(id=>{const s=prodSum(id);if(OPTIONAL.has(id)){opt+=s;return}need+=s;if(!done[id])left+=s});
+  $("budget").innerHTML=`🛒 迪卡儂預算 <b>${money(need)}</b>　還沒勾的 ${money(left)}<span>看情況（輕羽絨、雪靴）再加 ${money(opt)}</span>`;
   $("pct").textContent=pct+"%";$("cnt").textContent=`${got} / ${total} 已打包`;$("fill").style.width=pct+"%";
   document.querySelectorAll(".chip[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===filter));
 }
